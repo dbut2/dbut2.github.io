@@ -10,17 +10,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Generate token
-        id: token
-        uses: actions/create-github-app-token@v3
-        with:
-          client-id: ${{ secrets.GH_CLIENT_ID }}
-          private-key: ${{ secrets.GH_PRIVATE_KEY }}
-
       - uses: actions/checkout@v7
         with:
           lfs: true
-          token: ${{ steps.token.outputs.token }}
+          persist-credentials: false
 
       - uses: peaceiris/actions-hugo@v3
 
@@ -45,7 +38,7 @@ jobs:
         if: github.ref_name == github.event.repository.default_branch
         uses: peter-evans/create-pull-request@v8
         with:
-          token: ${{ steps.token.outputs.token }}
+          token: ${{ secrets.BOT_TOKEN }}
           add-paths: resources
           branch: hugo-resources
           delete-branch: true
@@ -53,17 +46,19 @@ jobs:
           commit-message: Hugo /resources
           title: Hugo /resources
           body: beep boop beep boop, I've rebuilt /resources for you
-          author: dylan-botler[bot] <230545208+dylan-botler[bot]@users.noreply.github.com>
-          committer: dylan-botler[bot] <230545208+dylan-botler[bot]@users.noreply.github.com>
+          author: dylanbotler <374617919+dylanbotler@users.noreply.github.com>
+          committer: dylanbotler <374617919+dylanbotler@users.noreply.github.com>
 
       - name: Commit and push if changes
         if: github.ref_name != github.event.repository.default_branch
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
         run: |
           git add resources
           git status --porcelain
           if [ -n "$(git status --porcelain)" ]; then
-            git config --local user.email "230545208+dylan-botler[bot]@users.noreply.github.com"
-            git config --local user.name "dylan-botler[bot]"
+            git config --local user.email "374617919+dylanbotler@users.noreply.github.com"
+            git config --local user.name "dylanbotler"
             git commit -m "Hugo /resources"
-            git push
+            git push "https://x-access-token:${BOT_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:${GITHUB_REF_NAME}"
           fi

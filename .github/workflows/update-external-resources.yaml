@@ -36,17 +36,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Generate token
-        id: token
-        uses: actions/create-github-app-token@v3
-        with:
-          client-id: ${{ secrets.GH_CLIENT_ID }}
-          private-key: ${{ secrets.GH_PRIVATE_KEY }}
-
       - uses: actions/checkout@v7
         with:
           path: site
-          token: ${{ steps.token.outputs.token }}
+          persist-credentials: false
 
       - name: Parse config
         id: config
@@ -104,11 +97,11 @@ jobs:
 
       - uses: peter-evans/create-pull-request@v8
         with:
-          token: ${{ steps.token.outputs.token }}
+          token: ${{ secrets.BOT_TOKEN }}
           path: site
           labels: automerge
-          author: dylan-botler[bot] <230545208+dylan-botler[bot]@users.noreply.github.com>
-          committer: dylan-botler[bot] <230545208+dylan-botler[bot]@users.noreply.github.com>
+          author: dylanbotler <374617919+dylanbotler@users.noreply.github.com>
+          committer: dylanbotler <374617919+dylanbotler@users.noreply.github.com>
           commit-message: 'Update ${{ steps.config.outputs.resource }} to ${{ steps.config.outputs.tag }}'
           title: 'Update ${{ steps.config.outputs.resource }} to ${{ steps.config.outputs.tag }}'
           body: "beep boop beep boop, I've updated ${{ steps.config.outputs.resource }} for you. Release: https://github.com/${{ steps.config.outputs.repo }}/releases/tag/${{ steps.config.outputs.tag }}"
